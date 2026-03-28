@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Tic-Tac-Toe</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: #101010;
+            color: #fafafa;
+        }
+
+        .btn {
+            background: #242424;
+            color: white;
+            border: 1px solid #323232;
+            padding: 16px 24px;
+            border-radius: 4px;
+        }
+
+        .game {
+            border-spacing: 0;
+            color: white;
+        }
+
+        .game td {
+            border: 1px solid #484848;
+        }
+
+        .game tr:first-child td {
+            border-top: none;
+        }
+
+        .game tr:last-child td {
+            border-bottom: none;
+        }
+
+        .game td:first-child {
+            border-left: none;
+        }
+
+        .game td:last-child {
+            border-right: none;
+        }
+
+        .game button {
+            aspect-ratio: 1;
+            width: 84px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: none;
+            border: none;
+            font-weight: bolder;
+            font-size: xx-large;
+            font-family: inherit;
+        }
+    </style>
+</head>
+<body>
+<h1 id="message"></h1>
+
+<table class="game">
+    <tbody>
+    <tr>
+        <td>
+            <button onclick="play(this)"></button>
+        </td>
+        <td>
+            <button onclick="play(this)"></button>
+        </td>
+        <td>
+            <button onclick="play(this)"></button>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <button onclick="play(this)"></button>
+        </td>
+        <td>
+            <button onclick="play(this)"></button>
+        </td>
+        <td>
+            <button onclick="play(this)"></button>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <button onclick="play(this)"></button>
+        </td>
+        <td>
+            <button onclick="play(this)"></button>
+        </td>
+        <td>
+            <button onclick="play(this)"></button>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<div>
+    <button class="btn" onclick="newGame()">New Game</button>
+</div>
+
+<script>
+  const CROSS = '❌';
+  const CIRCLE = '⭕';
+  const EMPTY = '';
+  let crossTurn = true;
+
+  function play(e) {
+    e.innerText = crossTurn ? CROSS : CIRCLE;
+    e.disabled = true;
+    crossTurn ^= true;
+    showTurnMessage();
+    checkGameOver();
+  }
+
+  function newGame() {
+    crossTurn = true;
+
+    for (const btn of document.querySelectorAll('.game button')) {
+      btn.innerText = EMPTY;
+      btn.disabled = false;
+    }
+
+    showTurnMessage();
+  }
+
+  function checkGameOver() {
+    const wins = [
+      [0, 1, 2], // h1
+      [3, 4, 5], // h2
+      [6, 7, 8], // h3
+      [0, 3, 6], // v1
+      [1, 4, 7], // v2
+      [2, 5, 8], // v3
+      [0, 4, 8], // x1
+      [2, 4, 6], // x2
+    ];
+
+    let cells = [];
+
+    for (const btn of document.querySelectorAll('.game button')) {
+      cells.push(btn.innerText);
+    }
+
+    const hasEmptyCell = cells.reduce((empty, cell) => empty | (cell === EMPTY), false);
+
+    let message = null;
+
+    for (const win of wins) {
+      if (cells[win[0]] === EMPTY) continue;
+
+      if (cells[win[0]] === cells[win[1]] && cells[win[0]] === cells[win[2]]) {
+        message = cells[win[0]] === CROSS ? 'Cross won!' : 'Circle won!';
+        break;
+      }
+    }
+
+    if (message === null && !hasEmptyCell) {
+      message = 'Stalemate!';
+    }
+
+    if (message) {
+      document.querySelectorAll('.game button').forEach(btn => btn.disabled = true);
+      showMessage(message);
+    }
+  }
+
+  function showTurnMessage() {
+    showMessage((crossTurn ? 'Cross' : 'Circle') + '\'s turn');
+  }
+
+  function showMessage(message) {
+    const element = document.getElementById('message');
+    element.innerText = message;
+  }
+
+  newGame();
+</script>
+</body>
+</html>
